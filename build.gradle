@@ -1,1 +1,43 @@
-apply from: 'https://raw.githubusercontent.com/ldtteam/OperaPublicaCreator/ng7/gradle/mod.gradle'
+// Meadowmark port build (ModDevGradle) instead of ldtteam's OperaPublicaCreator script.
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+group = 'com.ldtteam'
+version = '26.1.2-meadowmark'
+base.archivesName = 'structurize'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenLocal()
+}
+
+neoForge {
+    version = '26.1.2.130'
+    mods {
+        structurize { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    implementation 'com.ldtteam:blockui:26.1.2-meadowmark'
+    implementation 'com.ldtteam:domum-ornamentum:26.1.2-meadowmark'
+}
+
+tasks.named('processResources', ProcessResources) {
+    def props = [version: project.version, fmlRange: '[4,)', forgeRange: '[26.1.2,)', minecraftRange: '[26.1.2, 27)',
+                 blockUiVersion: '26.1.2-meadowmark', domumOrnamentumVersion: '26.1.2-meadowmark']
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
+}
+
+publishing {
+    publications { mavenJava(MavenPublication) { from components.java } }
+}
