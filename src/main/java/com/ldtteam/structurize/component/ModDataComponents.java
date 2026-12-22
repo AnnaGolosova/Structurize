@@ -13,7 +13,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModDataComponents
 {
-    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Constants.MOD_ID);
+    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE, Constants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PosSelection>> POS_SELECTION =
         savedSynced("pos_selection", PosSelection.CODEC, PosSelection.STREAM_CODEC);

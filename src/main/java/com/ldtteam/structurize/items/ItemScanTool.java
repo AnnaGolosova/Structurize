@@ -482,7 +482,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
             final StringReader reader = new StringReader(command.getCommandBlock().getCommand());
             if (reader.canRead() && reader.peek() == '/') { reader.read(); }
 
-            final CommandDispatcher<CommandSourceStack> dispatcher = player.getServer().getCommands().getDispatcher();
+            final CommandDispatcher<CommandSourceStack> dispatcher = player.level().getServer().getCommands().getDispatcher();
             final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack());
             if (parsed.getContext().getArguments().containsKey(ScanCommand.FILE_NAME))
             {

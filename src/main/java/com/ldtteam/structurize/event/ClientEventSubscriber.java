@@ -108,10 +108,10 @@ public class ClientEventSubscriber
                 pos = null;
             }
 
-            final ItemStack current = mc.player.getInventory().getSelected();
+            final ItemStack current = mc.player.getInventory().getSelectedItem();
             if (current.getItem() instanceof ISpecialBlockPickItem clickableItem)
             {
-                final boolean ctrlKey = Screen.hasControlDown();
+                final boolean ctrlKey = net.minecraft.client.Minecraft.getInstance().hasControlDown();
                 switch (clickableItem.onBlockPick(mc.player, current, pos, ctrlKey))
                 {
                     case PASS:
@@ -147,10 +147,10 @@ public class ClientEventSubscriber
         if (event.isCanceled() || mc.player == null || mc.screen != null || mc.level == null) return;
         if (!mc.player.isShiftKeyDown()) return;
 
-        final ItemStack current = mc.player.getInventory().getSelected();
+        final ItemStack current = mc.player.getInventory().getSelectedItem();
         if (current.getItem() instanceof IScrollableItem scrollableItem)
         {
-            final boolean ctrlKey = Screen.hasControlDown();
+            final boolean ctrlKey = net.minecraft.client.Minecraft.getInstance().hasControlDown();
             switch (scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey))
             {
                 case PASS:

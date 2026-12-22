@@ -247,7 +247,7 @@ public class UpdateSchematicsCommand extends AbstractCommand
             short modListSize = (short) modsList.size();
             for (int i = 0; i < modListSize; i++)
             {
-                requiredMods.add((modsList.get(i)).getAsString());
+                requiredMods.add(modsList.getStringOr(i, ""));
                 if (!requiredMods.get(i).equals("minecraft") && !ModList.get().getModContainerById(requiredMods.get(i)).isPresent())
                 {
                     LogManager.getLogger().warn("Found missing mods for Blueprint, some blocks may be missing: " + requiredMods.get(i));

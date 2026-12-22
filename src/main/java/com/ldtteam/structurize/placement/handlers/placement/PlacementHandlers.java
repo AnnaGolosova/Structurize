@@ -1382,7 +1382,7 @@ public final class PlacementHandlers
                 final BlockEntity worldBlockEntity = world.getBlockEntity(pos);
                 if (worldBlockEntity != null)
                 {
-                    worldBlockEntity.loadWithComponents(newTile.saveWithFullMetadata(world.registryAccess()), world.registryAccess());
+                    worldBlockEntity.loadWithComponents(com.ldtteam.structurize.util.NbtCompat.input(newTile.saveWithFullMetadata(world.registryAccess()), world.registryAccess()));
                     worldBlockEntity.setChanged();
                 }
                 else
