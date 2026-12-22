@@ -86,7 +86,7 @@ public final class BlueprintUtils
     {
         if (info == null || info.getTileEntityData() == null) return null;
 
-        final String entityId = info.getTileEntityData().getString("id");
+        final String entityId = info.getTileEntityData().getStringOr("id", "");
 
         try
         {
@@ -125,7 +125,7 @@ public final class BlueprintUtils
     {
         if (info == null) return null;
 
-        final String entityId = info.getString("id");
+        final String entityId = info.getStringOr("id", "");
 
         try
         {

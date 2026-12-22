@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.client;
 
+import net.minecraft.util.profiling.Profiler;
+
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.blockentities.BlockEntityTagSubstitution;
 import com.ldtteam.structurize.blocks.ModBlocks;
@@ -299,7 +301,7 @@ public class BlueprintRenderer implements AutoCloseable
         final long gameTime = mc.level.getGameTime();
         final PoseStack matrixStack = ctx.getPoseStack();
         final DeltaTracker deltaTracker = ctx.getPartialTick();
-        final ProfilerFiller profiler = mc.getProfiler();
+        final ProfilerFiller profiler = Profiler.get();
         final Matrix4f mvMatrix = ctx.getModelViewMatrix();
         final Matrix4f pMatrix = ctx.getProjectionMatrix();
 

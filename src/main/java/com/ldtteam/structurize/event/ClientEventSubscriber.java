@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.event;
 
+import net.minecraft.util.profiling.Profiler;
+
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.structurize.api.IScrollableItem;
 import com.ldtteam.structurize.api.ISpecialBlockPickItem;
@@ -71,13 +73,13 @@ public class ClientEventSubscriber
     public static void onClientTickEvent(final ClientTickEvent.Post event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        mc.getProfiler().push("structurize");
+        Profiler.get().push("structurize");
 
         if (mc.level != null && mc.level.getGameTime() % (Constants.TICKS_SECOND * BlueprintHandler.CACHE_EXPIRE_CHECK_SECONDS) == 0)
         {
-            mc.getProfiler().push("blueprint_manager_tick");
+            Profiler.get().push("blueprint_manager_tick");
             BlueprintHandler.getInstance().cleanCache();
-            mc.getProfiler().pop();
+            Profiler.get().pop();
         }
 
         if (ModKeyMappings.TELEPORT.get().consumeClick() && mc.level != null && mc.player != null &&
@@ -89,7 +91,7 @@ public class ClientEventSubscriber
             }
         }
 
-        mc.getProfiler().pop();
+        Profiler.get().pop();
     }
 
     @SubscribeEvent

@@ -173,7 +173,7 @@ public class Blueprint implements IFakeLevelBlockGetter
         {
             if (te != null)
             {
-                this.tileEntities[te.getShort("y")][te.getShort("z")][te.getShort("x")] = te;
+                this.tileEntities[te.getShortOr("y", (short) 0)][te.getShortOr("z", (short) 0)][te.getShortOr("x", (short) 0)] = te;
             }
         }
         this.requiredMods = requiredMods;
@@ -730,7 +730,7 @@ public class Blueprint implements IFakeLevelBlockGetter
 
                         if (compound.contains(TAG_BLUEPRINTDATA))
                         {
-                            CompoundTag dataCompound = compound.getCompound(TAG_BLUEPRINTDATA);
+                            CompoundTag dataCompound = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA);
 
                             // Rotate tag map
                             final Map<BlockPos, List<String>> tagPosMap = IBlueprintDataProviderBE.readTagPosMapFrom(dataCompound);
@@ -807,7 +807,7 @@ public class Blueprint implements IFakeLevelBlockGetter
                         .add(Vec3.atLowerCornerOf(pos));
                     finalEntity.setYRot(finalEntity.mirror(rotationMirror.mirror()));
                     finalEntity.setYRot(finalEntity.rotate(rotationMirror.rotation()));
-                    finalEntity.moveTo(entityVec.x, entityVec.y, entityVec.z, finalEntity.getYRot(), finalEntity.getXRot());
+                    finalEntity.snapTo(entityVec.x, entityVec.y, entityVec.z, finalEntity.getYRot(), finalEntity.getXRot());
 
                     final CompoundTag newEntityInfo = new CompoundTag();
                     finalEntity.save(newEntityInfo);
@@ -890,10 +890,10 @@ public class Blueprint implements IFakeLevelBlockGetter
      */
     private static boolean isAtPos(final CompoundTag entityData, final BlockPos pos)
     {
-        final ListTag list = entityData.getList(ENTITY_POS, 6);
-        final int x = (int) list.getDouble(0);
-        final int y = (int) list.getDouble(1);
-        final int z = (int) list.getDouble(2);
+        final ListTag list = entityData.getListOrEmpty(ENTITY_POS);
+        final int x = (int) list.getDoubleOr(0, 0.0D);
+        final int y = (int) list.getDoubleOr(1, 0.0D);
+        final int z = (int) list.getDoubleOr(2, 0.0D);
         return new BlockPos(x, y, z).equals(pos);
     }
 

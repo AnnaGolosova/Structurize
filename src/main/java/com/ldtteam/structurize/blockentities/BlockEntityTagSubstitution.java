@@ -136,10 +136,10 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
         IBlueprintDataProviderBE.super.readSchematicDataFromNBT(compound);
         if (compound.contains(CAPTURED_BLOCK_TAG_OLD, Tag.TAG_COMPOUND))
         {
-            final CompoundTag oldNbt = compound.getCompound(CAPTURED_BLOCK_TAG_OLD);
-            replacement = new CapturedBlock(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), oldNbt.getCompound("b")),
+            final CompoundTag oldNbt = compound.getCompoundOrEmpty(CAPTURED_BLOCK_TAG_OLD);
+            replacement = new CapturedBlock(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, oldNbt.getCompoundOrEmpty("b")),
                 Optional.of(oldNbt.getCompound("e")),
-                oldNbt.contains("i") ? ItemStack.parseOptional(provider, oldNbt.getCompound("i")) : ItemStack.EMPTY);
+                oldNbt.contains("i") ? ItemStack.parseOptional(provider, oldNbt.getCompoundOrEmpty("i")) : ItemStack.EMPTY);
         }
         else
         {

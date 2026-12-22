@@ -185,7 +185,7 @@ public final class BlockUtils
                 int waterHeight = Integer.MIN_VALUE;
 
                 final MutableBlockPos temp = new MutableBlockPos(locX, locY, locZ);
-                for (int tempY = locY + 1; tempY <= chunk.getMaxBuildHeight() + 1; ++tempY)
+                for (int tempY = locY + 1; tempY <= chunk.getMaxY() + 1; ++tempY)
                 {
                     temp.setY(tempY);
                     final BlockState bs = virtualBlocks == null ? chunk.getBlockState(temp) :
@@ -204,7 +204,7 @@ public final class BlockUtils
                     }
                 }
 
-                for (int tempY = locY - 1; tempY >= chunk.getMinBuildHeight() - 1; --tempY)
+                for (int tempY = locY - 1; tempY >= chunk.getMinY() - 1; --tempY)
                 {
                     temp.setY(tempY);
                     final BlockState bs = virtualBlocks == null ? chunk.getBlockState(temp) :
@@ -226,7 +226,7 @@ public final class BlockUtils
             else if (generator instanceof FlatLevelSource chunkGenerator)
             {
                 final List<BlockState> layers = chunkGenerator.settings().getLayers();
-                final int locY = location.getY() - serverLevel.getMinBuildHeight();
+                final int locY = location.getY() - serverLevel.getMinY();
                 if (locY >= 0 && locY < layers.size())
                 {
                     return layers.get(locY);
@@ -687,8 +687,8 @@ public final class BlockUtils
         private OurWorldGenRegion(final ServerLevel level, final ChunkStep step, final ChunkAccess chunk)
         {
             super(level, null, step, chunk);
-            final int chunkX = chunk.getPos().x;
-            final int chunkZ = chunk.getPos().z;
+            final int chunkX = chunk.getPos().x();
+            final int chunkZ = chunk.getPos().z();
             final int chunkRange = step.accumulatedDependencies().getRadius();
 
             this.level = level;
@@ -753,10 +753,10 @@ public final class BlockUtils
         @Override
         public boolean isOldChunkAround(ChunkPos pos, int radius)
         {
-            final int minX = pos.x - radius;
-            final int maxX = pos.x + radius;
-            final int minZ = pos.z - radius;
-            final int maxZ = pos.z + radius;
+            final int minX = pos.x() - radius;
+            final int maxX = pos.x() + radius;
+            final int minZ = pos.z() - radius;
+            final int maxZ = pos.z() + radius;
 
             return chunks.contains(minX, minZ) &&
                 chunks.contains(minX, maxZ) &&

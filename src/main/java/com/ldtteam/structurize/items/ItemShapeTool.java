@@ -24,7 +24,7 @@ public class ItemShapeTool extends AbstractItemStructurize
     @SuppressWarnings("resource")
     public InteractionResult useOn(final UseOnContext context)
     {
-        if (context.getLevel().isClientSide)
+        if (context.getLevel().isClientSide())
         {
             new WindowShapeTool(context.getClickedPos().relative(context.getClickedFace()), context.getLevel().registryAccess()).open();
         }
@@ -37,7 +37,7 @@ public class ItemShapeTool extends AbstractItemStructurize
     {
         final ItemStack stack = playerIn.getItemInHand(hand);
 
-        if (worldIn.isClientSide)
+        if (worldIn.isClientSide())
         {
             new WindowShapeTool(null, worldIn.registryAccess()).open();
         }

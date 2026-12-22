@@ -256,7 +256,7 @@ public class WindowSwitchPack extends AbstractWindowSkeleton
             rowPane.findPaneOfTypeByID("authors" + side, Text.class).setText(Component.translatable(GUI_SWITCH_PACK_AUTHORS, String.join(", ", packMeta.getAuthors())));
             if (!packMeta.getIconPath().isEmpty())
             {
-                rowPane.findPaneOfTypeByID("icon" + side, Image.class).setImage(OutOfJarResourceLocation.of(MOD_ID, packMeta.getPath().resolve(packMeta.getIconPath())), false);
+                rowPane.findPaneOfTypeByID("icon" + side, Image.class).setImage(OutOfJarResourceLocation.bySeparator(MOD_ID, packMeta.getPath().resolve(packMeta.getIconPath())), false);
             }
 
             final Button selectButton = rowPane.findPaneOfTypeByID("select" + side, Button.class);

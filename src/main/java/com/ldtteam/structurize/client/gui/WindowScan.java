@@ -207,7 +207,7 @@ public class WindowScan extends AbstractWindowSkeleton
         }
         catch (Exception e)
         {
-            Minecraft.getInstance().player.displayClientMessage(Component.literal("Invalid Number"), false);
+            Minecraft.getInstance().player.sendSystemMessage(Component.literal("Invalid Number"));
         }
         close();
     }
@@ -366,7 +366,7 @@ public class WindowScan extends AbstractWindowSkeleton
         if (ch >= '0' && ch <= '9')
         {
             updateBounds();
-            data = data.moveTo(ch - '0');
+            data = data.snapTo(ch - '0');
             loadSlot();
             updateResources();
             return true;
@@ -424,7 +424,7 @@ public class WindowScan extends AbstractWindowSkeleton
         }
         catch (final NumberFormatException e)
         {
-            Minecraft.getInstance().player.displayClientMessage(Component.literal("Invalid Number"), false);
+            Minecraft.getInstance().player.sendSystemMessage(Component.literal("Invalid Number"));
             return;
         }
 

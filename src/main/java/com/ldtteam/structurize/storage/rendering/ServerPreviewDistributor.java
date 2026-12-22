@@ -23,7 +23,7 @@ public class ServerPreviewDistributor
     @SubscribeEvent
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event)
     {
-        if (event.getEntity().level().isClientSide)
+        if (event.getEntity().level().isClientSide())
         {
             RenderingCache.clear();
             return;

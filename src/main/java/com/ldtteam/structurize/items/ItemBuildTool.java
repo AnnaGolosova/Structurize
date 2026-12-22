@@ -32,7 +32,7 @@ public class ItemBuildTool extends AbstractItemStructurize
     @SuppressWarnings("resource")
     public InteractionResult useOn(final UseOnContext context)
     {
-        if (context.getLevel().isClientSide)
+        if (context.getLevel().isClientSide())
         {
             openBuildToolWindow(context.getClickedPos().relative(context.getClickedFace()), GROUNDSTYLE_RELATIVE, context.getLevel().registryAccess());
         }
@@ -44,7 +44,7 @@ public class ItemBuildTool extends AbstractItemStructurize
     {
         final ItemStack stack = playerIn.getItemInHand(handIn);
 
-        if (worldIn.isClientSide)
+        if (worldIn.isClientSide())
         {
             openBuildToolWindow(null, GROUNDSTYLE_RELATIVE, worldIn.registryAccess());
         }
