@@ -31,9 +31,9 @@ import java.util.Optional;
 
 public class ItemTagSubstitution extends BlockItem implements ISpecialBlockPickItem
 {
-    public ItemTagSubstitution()
+    public ItemTagSubstitution(final Properties properties)
     {
-        super(ModBlocks.blockTagSubstitution.get(), new Properties().component(ModDataComponents.CAPTURED_BLOCK, CapturedBlock.EMPTY));
+        super(ModBlocks.blockTagSubstitution.get(), properties.component(ModDataComponents.CAPTURED_BLOCK, CapturedBlock.EMPTY).useBlockDescriptionPrefix());
     }
 
     @NotNull

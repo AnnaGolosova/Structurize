@@ -27,11 +27,12 @@ public final class ModItems
 
     static
     {
-        buildTool = ITEMS.register("sceptergold", ItemBuildTool::new);
-        shapeTool = ITEMS.register("shapetool", ItemShapeTool::new);
-        scanTool  = ITEMS.register("sceptersteel", (Supplier<ItemScanTool>) ItemScanTool::new);
-        tagTool   = ITEMS.register("sceptertag", (Supplier<ItemTagTool>) ItemTagTool::new);
-        caliper   = ITEMS.register("caliper", ItemCaliper::new);
-        blockTagSubstitution = ITEMS.register("blockTagSubstitution".toLowerCase(), ItemTagSubstitution::new);
+        // 26.1: registerItem sets the item id in the properties (required since 1.21.2)
+        buildTool = ITEMS.registerItem("sceptergold", ItemBuildTool::new);
+        shapeTool = ITEMS.registerItem("shapetool", ItemShapeTool::new);
+        scanTool  = ITEMS.registerItem("sceptersteel", ItemScanTool::create);
+        tagTool   = ITEMS.registerItem("sceptertag", ItemTagTool::create);
+        caliper   = ITEMS.registerItem("caliper", ItemCaliper::new);
+        blockTagSubstitution = ITEMS.registerItem("blockTagSubstitution".toLowerCase(), ItemTagSubstitution::new);
     }
 }

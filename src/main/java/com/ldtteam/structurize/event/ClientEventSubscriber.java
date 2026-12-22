@@ -52,15 +52,21 @@ public class ClientEventSubscriber
      * @param event the catched event.
      */
     @SubscribeEvent
-    public static void renderWorldLastEvent(final RenderLevelStageEvent event)
+    public static void renderAfterOpaqueFeatures(final RenderLevelStageEvent.AfterOpaqueFeatures event)
     {
         WorldRenderContext.INSTANCE.renderWorldLastEvent(event);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void finishBuffers(final RenderLevelStageEvent event)
+    @SubscribeEvent
+    public static void renderAfterTranslucentBlocks(final RenderLevelStageEvent.AfterTranslucentBlocks event)
     {
-        WorldRenderContext.RenderTypes.finishBuffer(event);
+        WorldRenderContext.INSTANCE.renderWorldLastEvent(event);
+    }
+
+    @SubscribeEvent
+    public static void renderAfterTranslucentFeatures(final RenderLevelStageEvent.AfterTranslucentFeatures event)
+    {
+        WorldRenderContext.INSTANCE.renderWorldLastEvent(event);
     }
 
     /**

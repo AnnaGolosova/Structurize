@@ -36,9 +36,9 @@ public final class ModBlocks
      * @param <B> the block subclass for the factory response
      * @return the block entry saved to the registry
      */
-    public static <B extends Block> DeferredBlock<B> registerWithBlockItem(String name, Supplier<B> block)
+    public static <B extends Block> DeferredBlock<B> registerWithBlockItem(String name, java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, B> block, Supplier<net.minecraft.world.level.block.state.BlockBehaviour.Properties> properties)
     {
-        final DeferredBlock<B> registered = BLOCKS.register(name, block);
+        final DeferredBlock<B> registered = BLOCKS.registerBlock(name, block, properties);
         ModItems.ITEMS.registerSimpleBlockItem(registered);
         return registered;
     }
@@ -49,9 +49,11 @@ public final class ModBlocks
 
     static
     {
-        blockSubstitution       = registerWithBlockItem("blockSubstitution".toLowerCase(), BlockSubstitution::new);
-        blockSolidSubstitution  = registerWithBlockItem("blockSolidSubstitution".toLowerCase(), BlockSolidSubstitution::new);
-        blockFluidSubstitution  = registerWithBlockItem("blockFluidSubstitution".toLowerCase(), BlockFluidSubstitution::new);
-        blockTagSubstitution    = BLOCKS.register("blockTagSubstitution".toLowerCase(), BlockTagSubstitution::new);
+        // 26.1: registerBlock sets the block id in the properties (required since 1.21.2);
+        // forceSolidOff: don't kill farmland and path blocks underneath
+        blockSubstitution       = registerWithBlockItem("blockSubstitution".toLowerCase(), BlockSubstitution::new, () -> BlockSubstitution.defaultSubstitutionProperties().forceSolidOff());
+        blockSolidSubstitution  = registerWithBlockItem("blockSolidSubstitution".toLowerCase(), BlockSolidSubstitution::new, BlockSubstitution::defaultSubstitutionProperties);
+        blockFluidSubstitution  = registerWithBlockItem("blockFluidSubstitution".toLowerCase(), BlockFluidSubstitution::new, BlockSubstitution::defaultSubstitutionProperties);
+        blockTagSubstitution    = BLOCKS.registerBlock("blockTagSubstitution".toLowerCase(), BlockTagSubstitution::new, () -> BlockSubstitution.defaultSubstitutionProperties().forceSolidOff());
     }
 }

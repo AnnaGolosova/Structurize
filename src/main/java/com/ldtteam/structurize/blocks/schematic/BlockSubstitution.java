@@ -28,10 +28,13 @@ public class BlockSubstitution extends Block implements LiquidBlockContainer
     /**
      * Constructor for the Substitution block. sets the creative tab, as well as the resistance and the hardness.
      */
-    public BlockSubstitution()
+    /**
+     * @param properties properties with the registry id set (26.1: see ModBlocks), usually
+     *                   {@code defaultSubstitutionProperties().forceSolidOff()} so farmland and path blocks underneath survive
+     */
+    public BlockSubstitution(final Properties properties)
     {
-        super(defaultSubstitutionProperties()
-                .forceSolidOff());  // don't kill farmland and path blocks underneath
+        super(properties);
     }
 
     public static Properties defaultSubstitutionProperties()

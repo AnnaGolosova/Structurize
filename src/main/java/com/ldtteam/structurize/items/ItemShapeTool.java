@@ -14,9 +14,9 @@ public class ItemShapeTool extends AbstractItemStructurize
     /**
      * Sets the name, creative tab, and registers the item.
      */
-    public ItemShapeTool()
+    public ItemShapeTool(final Properties properties)
     {
-        super("shapetool", new Properties().stacksTo(1));
+        super("shapetool", properties.stacksTo(1));
     }
 
     @Override

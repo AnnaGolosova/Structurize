@@ -77,9 +77,9 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
     /**
      * Creates default scan tool item.
      */
-    public ItemScanTool()
+    public static ItemScanTool create(final Properties properties)
     {
-        this(new Properties().durability(0)
+        return new ItemScanTool(properties.durability(0)
             .rarity(Rarity.UNCOMMON)
             .component(ModDataComponents.SCAN_TOOL, ScanToolData.EMPTY));
     }

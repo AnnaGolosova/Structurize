@@ -34,9 +34,9 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     /**
      * Creates default scan tool item.
      */
-    public ItemTagTool()
+    public static ItemTagTool create(final Properties properties)
     {
-        this(new Properties().durability(0)
+        return new ItemTagTool(properties.durability(0)
             .rarity(Rarity.UNCOMMON)
             .component(ModDataComponents.TAGS_DATA, TagData.EMPTY));
     }

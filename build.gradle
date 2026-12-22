@@ -16,8 +16,15 @@ repositories {
 
 neoForge {
     version = '26.1.2.130'
+    validateAccessTransformers = true
     mods {
         structurize { sourceSet sourceSets.main }
+    }
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+        }
     }
 }
 

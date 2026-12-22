@@ -20,9 +20,9 @@ public class ItemCaliper extends AbstractItemWithPosSelector
     /**
      * Caliper constructor. Sets max stack to 1, like other tools.
      */
-    public ItemCaliper()
+    public ItemCaliper(final Properties properties)
     {
-        super(new Properties().stacksTo(1));
+        super(properties.stacksTo(1));
     }
 
     @Override

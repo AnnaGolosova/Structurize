@@ -18,6 +18,11 @@ import javax.annotation.Nullable;
  */
 public class BlockTagSubstitution extends BlockSubstitution implements IAnchorBlock, EntityBlock
 {
+    public BlockTagSubstitution(final Properties properties)
+    {
+        super(properties);
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(final @NotNull BlockPos blockPos, final @NotNull BlockState blockState)

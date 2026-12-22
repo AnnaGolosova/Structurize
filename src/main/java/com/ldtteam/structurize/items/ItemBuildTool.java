@@ -22,9 +22,9 @@ public class ItemBuildTool extends AbstractItemStructurize
     /**
      * Instantiates the buildTool on load.
      */
-    public ItemBuildTool()
+    public ItemBuildTool(final Properties properties)
     {
-        super("sceptergold", new Properties().stacksTo(1));
+        super("sceptergold", properties.stacksTo(1));
     }
 
     @Override

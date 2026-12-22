@@ -5,14 +5,10 @@ import com.ldtteam.structurize.blocks.ModBlocks;
 import com.ldtteam.structurize.client.*;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.api.constants.Constants;
-import com.ldtteam.structurize.client.model.OverlaidModelLoader;
 import com.ldtteam.structurize.items.ItemStackTooltip;
 import com.ldtteam.structurize.items.ModItems;
 import com.ldtteam.structurize.storage.ClientStructurePackLoader;
 import com.ldtteam.structurize.util.WorldRenderMacros;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -21,7 +17,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
@@ -31,15 +27,15 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public class ClientLifecycleSubscriber
 {
     @SubscribeEvent
-    public static void onClientInit(final RegisterClientReloadListenersEvent event)
+    public static void onClientInit(final AddClientReloadListenersEvent event)
     {
         ClientStructurePackLoader.onClientLoading();
     }
 
     @SubscribeEvent
-    public static void onRegisterReloadListeners(final RegisterClientReloadListenersEvent event)
+    public static void onRegisterReloadListeners(final AddClientReloadListenersEvent event)
     {
-        event.registerReloadListener(new SimplePreparableReloadListener<>()
+        event.addListener(Constants.resLocStruct("blueprint_renderer_cache"), new SimplePreparableReloadListener<>()
         {
             @Override
             protected Object prepare(final ResourceManager manager, final ProfilerFiller profiler)
@@ -56,24 +52,11 @@ public class ClientLifecycleSubscriber
         });
     }
 
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void doClientStuff(final EntityRenderersEvent.RegisterRenderers event)
-    {
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockSubstitution.get(), RenderType.translucent());
-    }
+    // 26.1: block models pick their layer from texture transparency, ItemBlockRenderTypes is gone.
 
-    @SubscribeEvent
-    public static void registerGeometry(final ModelEvent.RegisterGeometryLoaders event)
-    {
-        event.register(Constants.resLocStruct("overlaid"), new OverlaidModelLoader());
-    }
+    // TODO(meadowmark 26.1): overlaid model loader disabled with the rest of the rendering (models API rewritten in 26.1).
 
-    @SubscribeEvent
-    public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event)
-    {
-        event.registerBlockEntityRenderer(ModBlockEntities.TAG_SUBSTITUTION.get(), TagSubstitutionRenderer::new);
-    }
+    // TODO(meadowmark 26.1): tag substitution block entity renderer disabled (block entity rendering rewritten in 26.1).
 
     @SubscribeEvent
     public static void registerTooltips(final RegisterClientTooltipComponentFactoriesEvent event)
@@ -93,16 +76,5 @@ public class ClientLifecycleSubscriber
         WorldRenderMacros.RenderTypes.registerBuffer(event);
     }
 
-    @SubscribeEvent
-    public static void registerClientExtensions(final RegisterClientExtensionsEvent event)
-    {
-        event.registerItem(new IClientItemExtensions()
-        {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer()
-            {
-                return TagSubstitutionRenderer.getInstance();
-            }
-        }, ModItems.blockTagSubstitution.get());
-    }
+    // TODO(meadowmark 26.1): tag substitution item renderer disabled (BlockEntityWithoutLevelRenderer removed in 26.1).
 }
