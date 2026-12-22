@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.concurrent.CompletableFuture;
@@ -27,10 +26,9 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block>
 {
     public BlockTagProvider(final PackOutput output,
         final ResourceKey<? extends Registry<Block>> key,
-        final CompletableFuture<HolderLookup.Provider> provider,
-        @Nullable final ExistingFileHelper existingFileHelper)
+        final CompletableFuture<HolderLookup.Provider> provider)
     {
-        super(output, key, provider, k -> BuiltInRegistries.BLOCK.getResourceKey(k).get(), Constants.MOD_ID, existingFileHelper);
+        super(output, key, provider, k -> BuiltInRegistries.BLOCK.getResourceKey(k).get(), Constants.MOD_ID);
     }
 
     @Override

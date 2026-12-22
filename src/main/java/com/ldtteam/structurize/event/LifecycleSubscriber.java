@@ -71,11 +71,10 @@ public class LifecycleSubscriber
     }
 
     @SubscribeEvent
-    public static void onDatagen(@NotNull final GatherDataEvent event)
+    public static void onDatagen(@NotNull final GatherDataEvent.Client event)
     {
-        final DataGenerator generator = event.getGenerator();
-        generator.addProvider(event.includeServer(), new BlockEntityTagProvider(event.getGenerator().getPackOutput(), Registries.BLOCK_ENTITY_TYPE, event.getLookupProvider(), event.getExistingFileHelper()));
-        generator.addProvider(event.includeServer(), new BlockTagProvider(event.getGenerator().getPackOutput(), Registries.BLOCK, event.getLookupProvider(), event.getExistingFileHelper()));
-        generator.addProvider(event.includeClient(), new EntityTagProvider(event.getGenerator().getPackOutput(), Registries.ENTITY_TYPE, event.getLookupProvider(), event.getExistingFileHelper()));
+        event.createProvider((output, lookup) -> new BlockEntityTagProvider(output, Registries.BLOCK_ENTITY_TYPE, lookup));
+        event.createProvider((output, lookup) -> new BlockTagProvider(output, Registries.BLOCK, lookup));
+        event.createProvider((output, lookup) -> new EntityTagProvider(output, Registries.ENTITY_TYPE, lookup));
     }
 }

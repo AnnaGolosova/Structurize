@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.blueprints.v1;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.ldtteam.structurize.util.NbtCompat;
 import com.ldtteam.structurize.client.BlueprintBlockInfoTransformHandler;
 import com.ldtteam.structurize.client.BlueprintEntityInfoTransformHandler;
 import com.ldtteam.structurize.api.Log;
@@ -130,15 +132,15 @@ public final class BlueprintUtils
         try
         {
             final CompoundTag compound = info.copy();
-            compound.putUUID("UUID", UUID.randomUUID());
-            final Optional<EntityType<?>> type = EntityType.by(compound);
+            compound.store("UUID", net.minecraft.core.UUIDUtil.CODEC, UUID.randomUUID());
+            final Optional<EntityType<?>> type = EntityType.by(NbtCompat.input(compound, entityLevel.registryAccess()));
             if (type.isPresent())
             {    
-                final Entity entity = type.get().create(entityLevel);
+                final Entity entity = type.get().create(entityLevel, EntitySpawnReason.LOAD);
     
                 if (entity != null)
                 {
-                    entity.load(compound);
+                    NbtCompat.loadEntity(entity, compound);
 
                     // prevent ticking rotations
                     entity.setOldPosAndRot();

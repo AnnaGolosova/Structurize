@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.placement;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.ldtteam.structurize.util.NbtCompat;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.api.ItemStackUtils;
 import com.ldtteam.structurize.api.Log;
@@ -356,13 +358,13 @@ public class StructurePlacer
                 {
                     final BlockPos pos = this.handler.getCenterPos().subtract(handler.getBluePrint().getPrimaryBlockOffset());
 
-                    final Optional<EntityType<?>> type = EntityType.by(compound);
+                    final Optional<EntityType<?>> type = EntityType.by(NbtCompat.input(compound, world.registryAccess()));
                     if (type.isPresent())
                     {
-                        final Entity entity = type.get().create(world);
+                        final Entity entity = type.get().create(world, EntitySpawnReason.LOAD);
                         if (entity != null)
                         {
-                            entity.load(compound);
+                            NbtCompat.loadEntity(entity, compound);
 
                             entity.setUUID(UUID.randomUUID());
                             final Vec3 posInWorld = entity.position().add(pos.getX(), pos.getY(), pos.getZ());

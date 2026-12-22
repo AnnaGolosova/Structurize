@@ -124,6 +124,28 @@ public interface IBlueprintDataProviderBE
     }
 
     /**
+     * Writes the schematic data into a block entity's save data (26.1: block entities save through ValueOutput).
+     */
+    default void writeSchematicDataTo(final net.minecraft.world.level.storage.ValueOutput output)
+    {
+        final CompoundTag wrapper = new CompoundTag();
+        writeSchematicDataToNBT(wrapper);
+        output.store(TAG_BLUEPRINTDATA, CompoundTag.CODEC, wrapper.getCompoundOrEmpty(TAG_BLUEPRINTDATA));
+    }
+
+    /**
+     * Reads the schematic data from a block entity's save data (26.1: block entities load through ValueInput).
+     */
+    default void readSchematicDataFrom(final net.minecraft.world.level.storage.ValueInput input)
+    {
+        input.read(TAG_BLUEPRINTDATA, CompoundTag.CODEC).ifPresent(data -> {
+            final CompoundTag wrapper = new CompoundTag();
+            wrapper.put(TAG_BLUEPRINTDATA, data);
+            readSchematicDataFromNBT(wrapper);
+        });
+    }
+
+    /**
      * Default read schematic data from nbt
      */
     default void readSchematicDataFromNBT(final CompoundTag originalCompound)

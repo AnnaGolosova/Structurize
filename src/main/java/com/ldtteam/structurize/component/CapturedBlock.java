@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.component;
 
+import com.ldtteam.structurize.util.NbtCompat;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.api.RotationMirror;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
@@ -59,7 +60,7 @@ public record CapturedBlock(BlockState blockState, Optional<CompoundTag> seriali
         final HolderLookup.Provider provider,
         final ItemStack itemStack)
     {
-        this(blockState, blockEntity == null ? Optional.empty() : Optional.of(blockEntity.saveWithId(provider)), itemStack);
+        this(blockState, blockEntity == null ? Optional.empty() : Optional.of(NbtCompat.saveWithId(blockEntity, provider)), itemStack);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client.gui;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.ldtteam.blockui.Color;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.controls.*;
@@ -366,7 +367,7 @@ public class WindowScan extends AbstractWindowSkeleton
         if (ch >= '0' && ch <= '9')
         {
             updateBounds();
-            data = data.snapTo(ch - '0');
+            data = data.moveTo(ch - '0');
             loadSlot();
             updateResources();
             return true;
@@ -551,7 +552,7 @@ public class WindowScan extends AbstractWindowSkeleton
         }
 
         if (filter.isEmpty()
-            || res.getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
+            || res.getItem().getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
             || res.getHoverName().getString().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US)))
         {
             final ItemStorage stackToStore = new ItemStorage(res, 1, true, false);
@@ -595,7 +596,7 @@ public class WindowScan extends AbstractWindowSkeleton
             public void updateElement(final int index, final Pane rowPane)
             {
                 final EntityType<?> entity = tempEntities.get(index);
-                ItemStack entityIcon = entity.create(Minecraft.getInstance().level).getPickResult();
+                ItemStack entityIcon = entity.create(Minecraft.getInstance().level, net.minecraft.world.entity.EntitySpawnReason.LOAD).getPickResult();
                 if (entity == EntityType.GLOW_ITEM_FRAME)
                 {
                     entityIcon = new ItemStack(Items.GLOW_ITEM_FRAME);

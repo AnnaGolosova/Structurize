@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class ModKeyMappings
 {
-    private static final String CATEGORY = "key.structurize.categories.general";
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(net.minecraft.resources.Identifier.fromNamespaceAndPath("structurize", "general"));
 
     public static final IKeyConflictContext BLUEPRINT_WINDOW = new IKeyConflictContext()
     {
@@ -71,6 +71,7 @@ public class ModKeyMappings
      */
     public static void register(@NotNull final RegisterKeyMappingsEvent event)
     {
+        event.registerCategory(CATEGORY);
         event.register(TELEPORT.get());
         event.register(MOVE_FORWARD.get());
         event.register(MOVE_BACK.get());

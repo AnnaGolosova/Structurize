@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.blueprints.v1;
 
+import com.ldtteam.structurize.util.NbtCompat;
 import com.ldtteam.structurize.api.BlockPosUtil;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.blockentities.interfaces.IBlueprintDataProviderBE;
@@ -134,8 +135,7 @@ public class BlueprintUtil
             }
 
             final Vec3 oldPos = entity.position();
-            final CompoundTag entityTag = new CompoundTag();
-            entity.save(entityTag);
+            final CompoundTag entityTag = NbtCompat.saveEntity(entity);
 
             final ListTag posList = new ListTag();
             posList.add(DoubleTag.valueOf(oldPos.x - pos.getX()));
@@ -510,8 +510,8 @@ public class BlueprintUtil
             {
                 teToBlockStateFix(palette, blocks, tileEntities, i, teCompound -> {
                     final String type = teCompound.getStringOr("Item", "") + teCompound.getIntOr("Data", 0);
-                    return (CompoundTag) ChunkPalettedStorageFix.FLOWER_POT_MAP
-                                           .getOrDefault(type, ChunkPalettedStorageFix.FLOWER_POT_MAP.get("minecraft:air0"))
+                    return (CompoundTag) ChunkPalettedStorageFix.MappingConstants.FLOWER_POT_MAP
+                                           .getOrDefault(type, ChunkPalettedStorageFix.MappingConstants.FLOWER_POT_MAP.get("minecraft:air0"))
                                            .getValue();
                 });
             }
@@ -520,8 +520,8 @@ public class BlueprintUtil
                 teToBlockStateFix(palette, blocks, tileEntities, i, teCompound -> {
                     final String type = Boolean.toString(teCompound.getBooleanOr("powered", false))
                                           + (byte) Math.min(Math.max(teCompound.getIntOr("note", 0), 0), 24);
-                    return (CompoundTag) ChunkPalettedStorageFix.NOTE_BLOCK_MAP
-                                           .getOrDefault(type, ChunkPalettedStorageFix.NOTE_BLOCK_MAP.get("false0"))
+                    return (CompoundTag) ChunkPalettedStorageFix.MappingConstants.NOTE_BLOCK_MAP
+                                           .getOrDefault(type, ChunkPalettedStorageFix.MappingConstants.NOTE_BLOCK_MAP.get("false0"))
                                            .getValue();
                 });
             }
@@ -549,7 +549,7 @@ public class BlueprintUtil
             short modListSize = (short) modsList.size();
             for (int i = 0; i < modListSize; i++)
             {
-                requiredMods.add((modsList.get(i)).getAsString());
+                requiredMods.add(modsList.getStringOr(i, ""));
                 if (!requiredMods.get(i).equals("minecraft") && !ModList.get().getModContainerById(requiredMods.get(i)).isPresent())
                 {
                     LogManager.getLogger().warn("Found missing mods for Blueprint, some blocks may be missing: " + requiredMods.get(i));

@@ -105,7 +105,7 @@ public class WindowReplaceBlock extends WindowSelectRes
         return clazz instanceof BooleanProperty ? "Boolean"
             : clazz instanceof IntegerProperty ? "Integer"
                 : clazz instanceof EnumProperty ? "Enum"
-                    : clazz instanceof DirectionProperty ? "Direction"
+                    : clazz instanceof net.minecraft.world.level.block.state.properties.EnumProperty<?> enumProperty && enumProperty.getValueClass() == net.minecraft.core.Direction.class ? "Direction"
                         : clazz.getClass().getSimpleName();
     }
 }

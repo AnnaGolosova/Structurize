@@ -361,8 +361,8 @@ public final class WindowExtendedBuildTool extends AbstractBlueprintManipulation
                     {
                         try
                         {
-                            img.setImage(OutOfJarResourceLocation.bySeparator(MOD_ID, category.packMeta.getPath().resolve(category.subPath).resolve("icon.png")));
-                            img.setImageDisabled(OutOfJarResourceLocation.bySeparator(MOD_ID, category.packMeta.getPath().resolve(category.subPath).resolve("icon_disabled.png")));
+                            img.setImage(OutOfJarResourceLocation.of(MOD_ID, category.packMeta.getPath().resolve(category.subPath).resolve("icon.png")));
+                            img.setImageDisabled(OutOfJarResourceLocation.of(MOD_ID, category.packMeta.getPath().resolve(category.subPath).resolve("icon_disabled.png")));
                         }
                         catch (final Exception ex)
                         {

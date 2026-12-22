@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.util;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.management.Manager;
@@ -100,8 +101,7 @@ public class ChangeStorage
     public void addEntities(final List<Entity> list, final HolderLookup.Provider provider)
     {
         list.stream().map(entity -> {
-            final CompoundTag tag = new CompoundTag();
-            entity.save(tag);
+            final CompoundTag tag = NbtCompat.saveEntity(entity);
             return tag;
         }).forEach(removedEntities::add);
     }
@@ -169,13 +169,13 @@ public class ChangeStorage
 
         for (final CompoundTag data : removedEntities)
         {
-            final Optional<EntityType<?>> type = EntityType.by(data);
+            final Optional<EntityType<?>> type = EntityType.by(NbtCompat.input(data, world.registryAccess()));
             if (type.isPresent())
             {
-                final Entity entity = type.get().create(world);
+                final Entity entity = type.get().create(world, EntitySpawnReason.LOAD);
                 if (entity != null)
                 {
-                    entity.load(data);
+                    NbtCompat.loadEntity(entity, data);
                     world.addFreshEntity(entity);
                     if (undoStorage != null)
                     {

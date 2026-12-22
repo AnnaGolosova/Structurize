@@ -127,7 +127,7 @@ public abstract class AbstractItemWithPosSelector extends Item
             itemstack = player.getOffhandItem();
         }
         PosSelection.updateItemStack(itemstack, data -> data.setStartPos(pos));
-        if (player.getCommandSenderWorld().isClientSide())
+        if (player.level().isClientSide())
         {
             Utils.playSuccessSound(player);
             player.sendSystemMessage(Component.translatable(START_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()));

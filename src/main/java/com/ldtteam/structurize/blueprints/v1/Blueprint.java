@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.blueprints.v1;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import com.ldtteam.structurize.util.NbtCompat;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.common.fakelevel.IFakeLevelBlockGetter;
 import com.ldtteam.common.util.BlockToItemHelper;
@@ -790,16 +792,16 @@ public class Blueprint implements IFakeLevelBlockGetter
         final BlockPos pos,
         final RotationMirror rotationMirror)
     {
-        final Optional<EntityType<?>> type = EntityType.by(entityInfo);
+        final Optional<EntityType<?>> type = EntityType.by(NbtCompat.input(entityInfo, world.registryAccess()));
         if (type.isPresent())
         {
-            final Entity finalEntity = type.get().create(world);
+            final Entity finalEntity = type.get().create(world, EntitySpawnReason.LOAD);
 
             if (finalEntity != null)
             {
                 try
                 {
-                    finalEntity.load(entityInfo);
+                    NbtCompat.loadEntity(finalEntity, entityInfo);
 
                     final Vec3 entityVec = rotationMirror
                         .applyToPos(
@@ -809,8 +811,7 @@ public class Blueprint implements IFakeLevelBlockGetter
                     finalEntity.setYRot(finalEntity.rotate(rotationMirror.rotation()));
                     finalEntity.snapTo(entityVec.x, entityVec.y, entityVec.z, finalEntity.getYRot(), finalEntity.getXRot());
 
-                    final CompoundTag newEntityInfo = new CompoundTag();
-                    finalEntity.save(newEntityInfo);
+                    final CompoundTag newEntityInfo = NbtCompat.saveEntity(finalEntity);
                     return newEntityInfo;
                 }
                 catch (final Exception ex)
