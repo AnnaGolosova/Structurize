@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
@@ -67,7 +66,7 @@ public abstract class AbstractItemWithPosSelector extends Item
      * {@inheritDoc}
      */
     @Override
-    public InteractionResultHolder<ItemStack> use(final Level worldIn, final Player playerIn, final InteractionHand handIn)
+    public InteractionResult use(final Level worldIn, final Player playerIn, final InteractionHand handIn)
     {
         final ItemStack itemstack = playerIn.getItemInHand(handIn);
         final PosSelection compound = PosSelection.readFromItemStack(itemstack);
@@ -78,7 +77,7 @@ public abstract class AbstractItemWithPosSelector extends Item
             {
                 playerIn.sendSystemMessage(Component.translatable(MISSING_POS_TKEY + "1"));
             }
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
 
         if (compound.endPos().isEmpty())
@@ -87,17 +86,15 @@ public abstract class AbstractItemWithPosSelector extends Item
             {
                 playerIn.sendSystemMessage(Component.translatable(MISSING_POS_TKEY + "2"));
             }
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
 
-        return new InteractionResultHolder<>(
-            onAirRightClick(
+        return onAirRightClick(
                 compound.startPos().get(),
                 compound.endPos().get(),
                 worldIn,
                 playerIn,
-                itemstack),
-            itemstack);
+                itemstack);
     }
 
     /**

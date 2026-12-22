@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.items;
 
+import com.ldtteam.structurize.api.Utils;
+
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.api.BlockPosUtil;
 import com.ldtteam.structurize.api.IScrollableItem;
@@ -434,7 +436,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
             new ShowScanMessage(slot.box()).sendToPlayer(player);
 
             player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.scantool.copy.ok", name));
-            player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         catch (CommandSyntaxException e)
         {
@@ -460,7 +462,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         if (slot.name().isBlank() || slot.name().contains(" "))
         {
             player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.scantool.paste.badname"));
-            player.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             return;
         }
 
@@ -472,7 +474,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         else if (!command.getCommandBlock().getCommand().contains(MOD_ID + " " + ScanCommand.NAME + " "))
         {
             player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.scantool.paste.badcommand"));
-            player.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             return;
         }
         else if (!ctrlKey)
@@ -489,7 +491,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
                 if (!currentName.equals(slot.name()))
                 {
                     player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.scantool.paste.different", slot.name(), currentName));
-                    player.playNotifySound(SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
                     return;
                 }
             }
@@ -501,7 +503,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         ScanToolData.updateItemStack(stack, d -> d.withCommandBlock(command));
 
         player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.scantool.paste.ok", slot.name()));
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     /**
@@ -601,7 +603,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
             }
 
             player.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
-            player.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            Utils.playNotifySound(player, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         return true;
     }

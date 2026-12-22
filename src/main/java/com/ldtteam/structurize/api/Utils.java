@@ -25,12 +25,29 @@ public final class Utils
     }
 
     /**
+     * Plays a sound only for the given player (the 1.21.1 Player#playNotifySound, removed in 1.21.2).
+     */
+    public static void playNotifySound(@NotNull final Player player, final net.minecraft.sounds.SoundEvent sound, final SoundSource source, final float volume, final float pitch)
+    {
+        if (player instanceof final net.minecraft.server.level.ServerPlayer serverPlayer)
+        {
+            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source,
+                player.getX(), player.getY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));
+        }
+        else if (player.level().isClientSide())
+        {
+            player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), sound, source, volume, pitch, false);
+        }
+    }
+
+    /**
      * Play a success sound.
      * @param player the player to play it for.
      */
     public static void playSuccessSound(@NotNull final Player player)
     {
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
+        Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
     }
 
     /**
@@ -39,7 +56,7 @@ public final class Utils
      */
     public static void playErrorSound(@NotNull final Player player)
     {
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1.0f, 0.3f);
+        Utils.playNotifySound(player, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1.0f, 0.3f);
     }
 
     /**
