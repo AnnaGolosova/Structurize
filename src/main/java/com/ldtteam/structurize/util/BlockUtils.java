@@ -271,7 +271,7 @@ public final class BlockUtils
         }
         else if (block instanceof CropBlock)
         {
-            final ItemStack stack = ((CropBlock) block).getCloneItemStack(null, null, blockState);
+            final ItemStack stack = blockState.getCloneItemStack(null, null, false);
             if (stack != null)
             {
                 return stack.getItem();

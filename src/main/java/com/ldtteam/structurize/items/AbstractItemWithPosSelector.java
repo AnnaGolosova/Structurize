@@ -119,19 +119,8 @@ public abstract class AbstractItemWithPosSelector extends Item
      * {@inheritDoc}
      */
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack itemStack, final BlockState state, final Level worldIn, final BlockPos pos, final net.minecraft.world.entity.LivingEntity user)
     {
-        ItemStack itemstack = player.getMainHandItem();
-        if (!itemstack.getItem().equals(getRegisteredItemInstance()))
-        {
-            itemstack = player.getOffhandItem();
-        }
-        PosSelection.updateItemStack(itemstack, data -> data.setStartPos(pos));
-        if (player.level().isClientSide())
-        {
-            Utils.playSuccessSound(player);
-            player.sendSystemMessage(Component.translatable(START_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()));
-        }
         return false;
     }
 

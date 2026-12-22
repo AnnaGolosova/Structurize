@@ -27,25 +27,25 @@ public class BlockTagSubstitution extends BlockSubstitution implements IAnchorBl
 
     @NotNull
     @Override
-    @SuppressWarnings("deprecation")
-    public ItemStack getCloneItemStack(@NotNull final LevelReader level,
+    protected ItemStack getCloneItemStack(@NotNull final LevelReader level,
         @NotNull final BlockPos pos,
-        @NotNull final BlockState blockState)
+        @NotNull final BlockState blockState,
+        final boolean includeData)
     {
-        return cloneItemStack(super.getCloneItemStack(level, pos, blockState), level, pos);
-    }
-
-    @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
-    {
-        return cloneItemStack(super.getCloneItemStack(state, target, level, pos, player), level, pos);
+        return cloneItemStack(super.getCloneItemStack(level, pos, blockState, includeData), level, pos);
     }
 
     private ItemStack cloneItemStack(final ItemStack stack, LevelReader level, BlockPos pos)
     {
         if (level.getBlockEntity(pos) instanceof final BlockEntityTagSubstitution entity)
         {
-            entity.saveToItem(stack, level.registryAccess());
+            // same as ServerGamePacketListenerImpl#addBlockDataToItem (BlockEntity#saveToItem was removed)
+            final net.minecraft.world.level.storage.TagValueOutput output =
+                net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+            entity.saveCustomOnly(output);
+            entity.removeComponentsFromTag(output);
+            net.minecraft.world.item.BlockItem.setBlockEntityData(stack, entity.getType(), output);
+            stack.applyComponents(entity.collectComponents());
         }
         return stack;
     }

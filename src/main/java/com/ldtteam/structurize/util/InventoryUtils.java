@@ -94,7 +94,7 @@ public class InventoryUtils
     public static void consumeStack(final ItemStack tempStack, final IItemHandler handler)
     {
         int count = tempStack.getCount();
-        final ItemStack container = tempStack.getCraftingRemainingItem();
+        final ItemStack container = java.util.Optional.ofNullable(tempStack.getItem().getCraftingRemainder(tempStack)).map(net.minecraft.world.item.ItemStackTemplate::create).orElse(ItemStack.EMPTY);
 
         for (int i = 0; i < handler.getSlots(); i++)
         {

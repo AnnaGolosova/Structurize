@@ -72,7 +72,7 @@ public class BlockSubstitution extends Block implements LiquidBlockContainer
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid)
+    public boolean canPlaceLiquid(@Nullable net.minecraft.world.entity.LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid)
     {
         // Don't allow water to flow inside despite being non-solid
         return false;

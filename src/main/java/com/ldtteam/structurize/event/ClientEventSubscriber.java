@@ -112,16 +112,14 @@ public class ClientEventSubscriber
             if (current.getItem() instanceof ISpecialBlockPickItem clickableItem)
             {
                 final boolean ctrlKey = net.minecraft.client.Minecraft.getInstance().hasControlDown();
-                switch (clickableItem.onBlockPick(mc.player, current, pos, ctrlKey))
+                final net.minecraft.world.InteractionResult result = clickableItem.onBlockPick(mc.player, current, pos, ctrlKey);
+                if (result instanceof net.minecraft.world.InteractionResult.Pass)
                 {
-                    case PASS:
-                        ++mc.options.keyPickItem.clickCount;
-                        break;
-                    case FAIL:
-                        break;
-                    default:
-                        new ItemMiddleMouseMessage(pos, ctrlKey).sendToServer();
-                        break;
+                    ++mc.options.keyPickItem.clickCount;
+                }
+                else if (!(result instanceof net.minecraft.world.InteractionResult.Fail))
+                {
+                    new ItemMiddleMouseMessage(pos, ctrlKey).sendToServer();
                 }
             }
             else
@@ -151,17 +149,15 @@ public class ClientEventSubscriber
         if (current.getItem() instanceof IScrollableItem scrollableItem)
         {
             final boolean ctrlKey = net.minecraft.client.Minecraft.getInstance().hasControlDown();
-            switch (scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey))
+            final net.minecraft.world.InteractionResult result = scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey);
+            if (result instanceof net.minecraft.world.InteractionResult.Fail)
             {
-                case PASS:
-                    break;
-                case FAIL:
-                    event.setCanceled(true);
-                    break;
-                default:
-                    event.setCanceled(true);
-                    new ItemMiddleMouseMessage(event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey).sendToServer();
-                    break;
+                event.setCanceled(true);
+            }
+            else if (!(result instanceof net.minecraft.world.InteractionResult.Pass))
+            {
+                event.setCanceled(true);
+                new ItemMiddleMouseMessage(event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey).sendToServer();
             }
         }
     }

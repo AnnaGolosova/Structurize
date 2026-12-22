@@ -77,7 +77,7 @@ public class ItemTagSubstitution extends BlockItem implements ISpecialBlockPickI
     @NotNull
     private ItemStack getPickedBlock(@NotNull Player player, @NotNull BlockPos pos, @NotNull BlockState blockstate)
     {
-        return blockstate.getCloneItemStack(Minecraft.getInstance().hitResult, player.level(), pos, player);
+        return blockstate.getCloneItemStack(player.level(), pos, true);
     }
 
     public void onAbsorbBlock(@NotNull final ServerPlayer player,

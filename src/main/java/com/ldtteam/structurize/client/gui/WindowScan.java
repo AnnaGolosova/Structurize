@@ -362,8 +362,14 @@ public class WindowScan extends AbstractWindowSkeleton
     }
 
     @Override
-    public boolean onUnhandledKeyTyped(final int ch, final int key)
+    public boolean onCharactedEvent(final net.minecraft.client.input.CharacterEvent event)
     {
+        if (super.onCharactedEvent(event))
+        {
+            return true;
+        }
+
+        final int ch = event.codepoint();
         if (ch >= '0' && ch <= '9')
         {
             updateBounds();
@@ -373,7 +379,7 @@ public class WindowScan extends AbstractWindowSkeleton
             return true;
         }
 
-        return super.onUnhandledKeyTyped(ch, key);
+        return false;
     }
 
     private void loadSlot()

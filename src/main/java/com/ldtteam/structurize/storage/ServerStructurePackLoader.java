@@ -67,7 +67,7 @@ public class ServerStructurePackLoader
         final List<String> modList = new ArrayList<>();
         for (IModInfo mod : ModList.get().getMods())
         {
-            modPaths.add(mod.getOwningFile().getFile().findResource(BLUEPRINT_FOLDER, mod.getModId()));
+            modPaths.add(com.ldtteam.structurize.util.ModFileResources.find(mod.getOwningFile().getFile(), BLUEPRINT_FOLDER, mod.getModId()));
             modList.add(mod.getModId());
         }
 

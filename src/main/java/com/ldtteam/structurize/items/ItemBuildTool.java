@@ -62,20 +62,13 @@ public class ItemBuildTool extends AbstractItemStructurize
     }
 
     @Override
-    public ItemStack getCraftingRemainingItem(final ItemStack itemStack)
+    public net.minecraft.world.item.ItemStackTemplate getCraftingRemainder(final net.minecraft.world.item.ItemInstance instance)
     {
         //we want to return the build tool when use for crafting
-        if (ItemStackUtils.isEmpty(itemStack))
+        if (instance instanceof final ItemStack stack)
         {
-            return ItemStack.EMPTY;
+            return stack.isEmpty() ? null : net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack);
         }
-        return itemStack.copy();
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(final ItemStack itemStack)
-    {
-        //we want to return the build tool when use for crafting
-        return !ItemStackUtils.isEmpty(itemStack);
+        return instance instanceof final net.minecraft.world.item.ItemStackTemplate template ? template : null;
     }
 }

@@ -187,11 +187,15 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
     }
 
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack itemStack, final BlockState state, final Level worldIn, final BlockPos pos, final net.minecraft.world.entity.LivingEntity user)
     {
+        if (!(user instanceof final Player player))
+        {
+            return super.canDestroyBlock(itemStack, state, worldIn, pos, user);
+        }
         if (!player.isShiftKeyDown())
         {
-            return super.canAttackBlock(state, worldIn, pos, player);
+            return super.canDestroyBlock(itemStack, state, worldIn, pos, user);
         }
 
         if (worldIn.isClientSide())
@@ -233,16 +237,17 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack,
-                                @Nullable TooltipContext world,
-                                @NotNull List<Component> tooltip,
-                                @NotNull TooltipFlag flags)
+    public void appendHoverText(@NotNull final ItemStack stack,
+                                @NotNull final TooltipContext world,
+                                @NotNull final net.minecraft.world.item.component.TooltipDisplay display,
+                                @NotNull final java.util.function.Consumer<Component> tooltip,
+                                @NotNull final TooltipFlag flags)
     {
-        super.appendHoverText(stack, world, tooltip, flags);
+        super.appendHoverText(stack, world, display, tooltip, flags);
 
         if (stack.has(ModDataComponents.SCAN_TOOL))
         {
-            tooltip.add(getCurrentSlotDescription(stack));
+            tooltip.accept(getCurrentSlotDescription(stack));
         }
     }
 
@@ -397,7 +402,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         if (reader.canRead() && reader.peek() == '/') { reader.read(); }
 
         final CommandDispatcher<CommandSourceStack> dispatcher = player.level().getServer().getCommands().getDispatcher();
-        final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack());
+        final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack((ServerLevel) player.level(), CommandSource.NULL));
         if (parsed.getReader().canRead() || parsed.getContext().getNodes().size() < 4
                 || !parsed.getContext().getNodes().get(0).getNode().getName().equals(MOD_ID)
                 || !parsed.getContext().getNodes().get(1).getNode().getName().equals(ScanCommand.NAME))
@@ -483,7 +488,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
             if (reader.canRead() && reader.peek() == '/') { reader.read(); }
 
             final CommandDispatcher<CommandSourceStack> dispatcher = player.level().getServer().getCommands().getDispatcher();
-            final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack());
+            final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack((ServerLevel) player.level(), CommandSource.NULL));
             if (parsed.getContext().getArguments().containsKey(ScanCommand.FILE_NAME))
             {
                 final CommandContext<CommandSourceStack> cmdContext = parsed.getContext().build(parsed.getReader().getString());
@@ -590,7 +595,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         {
             player.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
 
-            final CommandSourceStack source = new CommandSourceStack(CommandSource.NULL, player.position(), Vec2.ZERO, serverLevel, 2,
+            final CommandSourceStack source = new CommandSourceStack(CommandSource.NULL, player.position(), Vec2.ZERO, serverLevel, net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER,
                     player.getName().getString(), stack.getDisplayName(), serverLevel.getServer(), player);
             final CommandDispatcher<CommandSourceStack> dispatcher = serverLevel.getServer().getCommands().getDispatcher();
             try

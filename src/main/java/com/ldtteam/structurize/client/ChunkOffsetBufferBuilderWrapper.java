@@ -22,6 +22,13 @@ public class ChunkOffsetBufferBuilderWrapper implements VertexConsumer
     }
 
     @Override
+    public VertexConsumer setLineWidth(final float width)
+    {
+        delegate.setLineWidth(width);
+        return this;
+    }
+
+    @Override
     public VertexConsumer addVertex(float x, float y, float z)
     {
         return delegate.addVertex(offsetX + x, offsetY + y, offsetZ + z);
