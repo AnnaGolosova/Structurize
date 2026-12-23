@@ -16,7 +16,7 @@ public interface IRequirementsBlueprintAnchorBlock
      * Get the list of requirements as chat components.
      * @return List for display.
      */
-    List<MutableComponent> getRequirements(final ClientLevel level, final BlockPos pos, final LocalPlayer player);
+    List<MutableComponent> getRequirements(final net.minecraft.world.level.Level level, final BlockPos pos, final net.minecraft.world.entity.player.Player player);
 
     /**
      * Check if the requirements are met for:
@@ -25,5 +25,5 @@ public interface IRequirementsBlueprintAnchorBlock
      * @param player the player.
      * @return true if so.
      */
-    boolean areRequirementsMet(final ClientLevel level, final BlockPos pos, final LocalPlayer player);
+    boolean areRequirementsMet(final net.minecraft.world.level.Level level, final BlockPos pos, final net.minecraft.world.entity.player.Player player);
 }

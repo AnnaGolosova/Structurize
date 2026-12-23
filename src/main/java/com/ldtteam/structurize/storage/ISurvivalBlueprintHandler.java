@@ -34,7 +34,7 @@ public interface ISurvivalBlueprintHandler
      * @param rotMir the placement settings.
      * @return true if so.
      */
-    boolean canHandle(final Blueprint blueprint, final ClientLevel level, final Player player, final BlockPos pos, final RotationMirror rotMir);
+    boolean canHandle(final Blueprint blueprint, final net.minecraft.world.level.Level level, final Player player, final BlockPos pos, final RotationMirror rotMir);
 
     /**
      * Handle the placement.

@@ -60,7 +60,7 @@ public class SurvivalBlueprintHandlers
      * Get all handlers that can take over the placement operation.
      * @return
      */
-    public static List<ISurvivalBlueprintHandler> getMatchingHandlers(final Blueprint blueprint, final ClientLevel level, final Player player, final BlockPos pos, final RotationMirror rotMir)
+    public static List<ISurvivalBlueprintHandler> getMatchingHandlers(final Blueprint blueprint, final net.minecraft.world.level.Level level, final Player player, final BlockPos pos, final RotationMirror rotMir)
     {
         final List<ISurvivalBlueprintHandler> matchingHandlers = new ArrayList<>();
         for (final ISurvivalBlueprintHandler handler : handlers.values())
