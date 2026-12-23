@@ -6,7 +6,6 @@ import com.ldtteam.structurize.blueprints.v1.Blueprint;
 import com.ldtteam.structurize.client.RenderingCacheKey;
 import com.ldtteam.structurize.network.messages.SyncPreviewCacheToServer;
 import com.ldtteam.structurize.storage.StructurePacks;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -326,7 +325,7 @@ public class BlueprintPreviewData
             return;
         }
 
-        blueprint.setRotationMirror(rotationMirror, Minecraft.getInstance().level);
+        blueprint.setRotationMirror(rotationMirror, com.ldtteam.structurize.client.ClientLevelAccess.level());
         renderKey = new RenderingCacheKey(rotationMirror, blueprint);
 
         syncChangesToServer();
