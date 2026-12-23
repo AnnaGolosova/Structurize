@@ -14,6 +14,9 @@ repositories {
     mavenLocal()
 }
 
+// Meadowmark 26.1: the committed data generator output (tags) is part of the jar
+sourceSets.main.resources { srcDir 'src/datagen/generated/structurize' }
+
 neoForge {
     version = '26.1.2.130'
     validateAccessTransformers = true
