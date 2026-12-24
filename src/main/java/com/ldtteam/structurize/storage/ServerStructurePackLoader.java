@@ -83,6 +83,10 @@ public class ServerStructurePackLoader
                     final Path modPath = modPaths.get(modIndex);
                     // 26.1 port: the owner is the mod id; the path may be a folder (dev runs) with platform separators.
                     final String owner = modList.get(modIndex);
+                    if (modPath == null || !Files.isDirectory(modPath))
+                    {
+                        continue; // most mods have no blueprints folder
+                    }
                     try
                     {
                         try (final Stream<Path> paths = Files.list(modPath))

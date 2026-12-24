@@ -80,13 +80,20 @@ public class ClientStructurePackLoader
         IOPool.execute(() ->
         {
             // This loads from the jar
-            for (final Path modPath : modPaths)
+            for (int modIndex = 0; modIndex < modPaths.size(); modIndex++)
             {
+                final Path modPath = modPaths.get(modIndex);
+                // 26.1 port: the owner is the mod id (the path may be a folder in dev runs, with platform separators)
+                final String owner = modList.get(modIndex);
+                if (modPath == null || !Files.isDirectory(modPath))
+                {
+                    continue; // most mods have no blueprints folder
+                }
                 try
                 {
                     try (final Stream<Path> paths = Files.list(modPath))
                     {
-                        paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, modPath.toString().split("/")[1]));
+                        paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, owner));
                     }
                 }
                 catch (IOException e)
