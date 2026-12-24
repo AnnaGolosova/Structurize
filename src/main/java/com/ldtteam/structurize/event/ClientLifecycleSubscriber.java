@@ -71,6 +71,12 @@ public class ClientLifecycleSubscriber
     }
 
     @SubscribeEvent
+    public static void registerRenderPipelines(final net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event)
+    {
+        WorldRenderMacros.RenderTypes.registerPipelines(event);
+    }
+
+    @SubscribeEvent
     public static void registerGlobablRenderBuffers(final RegisterRenderBuffersEvent event)
     {
         WorldRenderMacros.RenderTypes.registerBuffer(event);
