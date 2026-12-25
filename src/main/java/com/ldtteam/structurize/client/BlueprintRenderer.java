@@ -55,7 +55,9 @@ import java.util.Set;
  * <p>26.1 port: the 1.21 renderer baked every layer into a VertexBuffer, which 26.1 removed. Here the blocks are
  * tesselated once (with face culling against the blueprint itself, so only the visible surface is kept) into plain
  * vertex arrays per chunk layer, and every frame those vertices are copied into the immediate buffer of the moving
- * block render types, camera-relative. Fluids, block entities and entities of the blueprint are not drawn yet.
+ * block render types, camera-relative. Fluids are tesselated the same way. Block entities and entities go through the
+ * 26.1 render-state pipeline: every preview drawn in a frame is remembered, and in the next SubmitCustomGeometryEvent
+ * their render states are extracted from the fake level and submitted (opaque: the preview transparency does not apply).
  */
 public class BlueprintRenderer implements AutoCloseable
 {
@@ -66,8 +68,13 @@ public class BlueprintRenderer implements AutoCloseable
     /** Ints per vertex: color, light. */
     private static final int INTS = 2;
 
+    /** Previews drawn since the last geometry submission, with the anchors they were drawn at. */
+    private static final Set<BlueprintRenderer> PENDING = Collections.newSetFromMap(new IdentityHashMap<>());
+
     private final BlueprintBlockAccess blockAccess;
     List<Entity> entities = List.of();
+    private Map<BlockPos, BlockEntity> blockEntities = Map.of();
+    private final List<BlockPos> anchors = new java.util.ArrayList<>();
 
     private Map<ChunkSectionLayer, Mesh> meshes = null;
     private Set<Object> crashingObjects = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -112,6 +119,7 @@ public class BlueprintRenderer implements AutoCloseable
         entities = BlueprintUtils.instantiateEntities(blueprint, blockAccess);
 
         blockAccess.setBlockEntities(tileEntitiesMap);
+        blockEntities = tileEntitiesMap;
         blockAccess.setEntities(entities);
         blockAccess.setSolidSubstitutionOverride(previewData.getSolidSubstitutionOverride());
         blockAccess.setRenderBlocksNiceOverride(previewData.getRenderBlocksNice());
@@ -119,6 +127,7 @@ public class BlueprintRenderer implements AutoCloseable
         final com.ldtteam.structurize.client.fakelevel.BlueprintTintGetter tintGetter = new com.ldtteam.structurize.client.fakelevel.BlueprintTintGetter(blockAccess);
         final ModelBlockRenderer tesselator = new ModelBlockRenderer(mc.options.ambientOcclusion().get(), true, mc.getBlockColors());
         final Map<ChunkSectionLayer, Mesh> built = new EnumMap<>(ChunkSectionLayer.class);
+        final net.minecraft.client.renderer.block.FluidRenderer fluidRenderer = new net.minecraft.client.renderer.block.FluidRenderer(mc.getModelManager().getFluidStateModelSet());
 
         for (final BlockInfo blockInfo : blueprint.getBlockInfoAsList())
         {
@@ -134,6 +143,27 @@ public class BlueprintRenderer implements AutoCloseable
             else
             {
                 state = blockAccess.prepareBlockStateForRendering(state, blockPos);
+            }
+
+            if (state.getRenderShape() == RenderShape.INVISIBLE && state.getFluidState().isEmpty())
+            {
+                continue;
+            }
+
+            final net.minecraft.world.level.material.FluidState fluid = state.getFluidState();
+            if (!fluid.isEmpty())
+            {
+                try
+                {
+                    // the fluid renderer writes section-relative positions (pos & 15): add the rest back
+                    fluidRenderer.tesselate(tintGetter, blockPos,
+                        layer -> new MeshConsumer(built.computeIfAbsent(layer, l -> new Mesh()), blockPos.getX() & ~15, blockPos.getY() & ~15, blockPos.getZ() & ~15),
+                        state, fluid);
+                }
+                catch (final RuntimeException e)
+                {
+                    suppressedExceptions.put(blockInfo, e);
+                }
             }
 
             if (state.getRenderShape() == RenderShape.INVISIBLE)
@@ -259,6 +289,12 @@ public class BlueprintRenderer implements AutoCloseable
             init(previewData, suppressedExceptions);
         }
 
+        if (!blockEntities.isEmpty() || !entities.isEmpty())
+        {
+            anchors.add(anchorPos);
+            PENDING.add(this);
+        }
+
         final float ox = (float) (anchorPos.getX() - camera.x());
         final float oy = (float) (anchorPos.getY() - camera.y());
         final float oz = (float) (anchorPos.getZ() - camera.z());
@@ -297,11 +333,116 @@ public class BlueprintRenderer implements AutoCloseable
         return alpha < 0 || alpha > TransparencyHack.THRESHOLD ? 1.0f : alpha;
     }
 
+    /**
+     * Submits the block entities and entities of every preview drawn since the last call (one frame late: this event
+     * comes before the level stage events in which the previews are drawn).
+     */
+    public static void submitPending(final net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event)
+    {
+        if (PENDING.isEmpty())
+        {
+            return;
+        }
+        final Minecraft mc = Minecraft.getInstance();
+        final net.minecraft.client.renderer.state.level.CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
+        final float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        for (final BlueprintRenderer renderer : PENDING)
+        {
+            try
+            {
+                renderer.submitExtras(event, camera, partialTick);
+            }
+            catch (final RuntimeException e)
+            {
+                if (renderer.crashingObjects != null && renderer.crashingObjects.add(renderer))
+                {
+                    LOGGER.error("Could not draw the block entities or entities of a blueprint preview", e);
+                }
+            }
+            renderer.anchors.clear();
+        }
+        PENDING.clear();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void submitExtras(final net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event,
+        final net.minecraft.client.renderer.state.level.CameraRenderState camera, final float partialTick)
+    {
+        if (meshes == null || crashingObjects == null)
+        {
+            return;
+        }
+        final Minecraft mc = Minecraft.getInstance();
+        final net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher beDispatcher = mc.getBlockEntityRenderDispatcher();
+        final net.minecraft.client.renderer.entity.EntityRenderDispatcher entityDispatcher = mc.getEntityRenderDispatcher();
+        final com.mojang.blaze3d.vertex.PoseStack pose = event.getPoseStack();
+        final net.minecraft.client.renderer.SubmitNodeCollector out = event.getSubmitNodeCollector();
+        final Vec3 cam = camera.pos;
+        for (final BlockPos anchor : anchors)
+        {
+            blockAccess.setWorldPos(anchor);
+            for (final BlockEntity be : blockEntities.values())
+            {
+                if (crashingObjects.contains(be))
+                {
+                    continue;
+                }
+                try
+                {
+                    // the blueprint positions are local, so the dispatcher's distance check is skipped
+                    final net.minecraft.client.renderer.blockentity.BlockEntityRenderer renderer = beDispatcher.getRenderer(be);
+                    if (renderer == null)
+                    {
+                        continue;
+                    }
+                    final net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState state =
+                        (net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState) renderer.createRenderState();
+                    renderer.extractRenderState(be, state, partialTick, cam, null);
+                    final BlockPos p = be.getBlockPos();
+                    pose.pushPose();
+                    pose.translate(anchor.getX() + p.getX() - cam.x(), anchor.getY() + p.getY() - cam.y(), anchor.getZ() + p.getZ() - cam.z());
+                    beDispatcher.submit(state, pose, out, camera);
+                    pose.popPose();
+                }
+                catch (final RuntimeException e)
+                {
+                    if (crashingObjects.add(be))
+                    {
+                        LOGGER.error("Could not draw block entity {} of a blueprint preview", be.getType(), e);
+                    }
+                }
+            }
+            for (final Entity entity : entities)
+            {
+                if (crashingObjects.contains(entity))
+                {
+                    continue;
+                }
+                try
+                {
+                    final net.minecraft.client.renderer.entity.state.EntityRenderState state = entityDispatcher.extractEntity(entity, partialTick);
+                    entityDispatcher.submit(state, camera, anchor.getX() + state.x - cam.x(), anchor.getY() + state.y - cam.y(),
+                        anchor.getZ() + state.z - cam.z(), pose, out);
+                }
+                catch (final RuntimeException e)
+                {
+                    if (crashingObjects.add(entity))
+                    {
+                        LOGGER.error("Could not draw entity {} of a blueprint preview", entity.getType(), e);
+                    }
+                }
+            }
+        }
+    }
+
     @Override
     public void close()
     {
         meshes = null;
         entities = List.of();
+        blockEntities = Map.of();
+        anchors.clear();
+        PENDING.remove(this);
     }
 
     /**
@@ -317,6 +458,77 @@ public class BlueprintRenderer implements AutoCloseable
 
         public static void reset()
         {
+        }
+    }
+
+    /**
+     * Records the vertices a fluid renderer writes into a mesh, adding the section offset back.
+     */
+    private static final class MeshConsumer implements VertexConsumer
+    {
+        private final Mesh mesh;
+        private final float ox, oy, oz;
+
+        MeshConsumer(final Mesh mesh, final float ox, final float oy, final float oz)
+        {
+            this.mesh = mesh;
+            this.ox = ox;
+            this.oy = oy;
+            this.oz = oz;
+        }
+
+        @Override
+        public VertexConsumer addVertex(final float x, final float y, final float z)
+        {
+            mesh.begin(x + ox, y + oy, z + oz);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a)
+        {
+            mesh.setColor(ARGB.color(a, r, g, b));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(final int color)
+        {
+            mesh.setColor(color);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(final float u, final float v)
+        {
+            mesh.setUv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(final int u, final int v)
+        {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(final int u, final int v)
+        {
+            mesh.setLight((u & 0xFFFF) | (v << 16));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(final float x, final float y, final float z)
+        {
+            mesh.setNormal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(final float width)
+        {
+            return this;
         }
     }
 
@@ -347,6 +559,44 @@ public class BlueprintRenderer implements AutoCloseable
                 ints.add(ARGB.multiply(instance.getColor(vertex), quad.bakedColors().color(vertex)));
                 ints.add(instance.getLightCoordsWithEmission(vertex, lightEmission));
             }
+        }
+
+        /** Starts a vertex at a position with white colour, no texture, full light and an up normal. */
+        void begin(final float x, final float y, final float z)
+        {
+            floats.add(x);
+            floats.add(y);
+            floats.add(z);
+            floats.add(0);
+            floats.add(0);
+            floats.add(0);
+            floats.add(1);
+            floats.add(0);
+            ints.add(-1);
+            ints.add(0xF000F0);
+        }
+
+        void setColor(final int color)
+        {
+            ints.set(ints.size() - INTS, color);
+        }
+
+        void setLight(final int light)
+        {
+            ints.set(ints.size() - INTS + 1, light);
+        }
+
+        void setUv(final float u, final float v)
+        {
+            floats.set(floats.size() - FLOATS + 3, u);
+            floats.set(floats.size() - FLOATS + 4, v);
+        }
+
+        void setNormal(final float x, final float y, final float z)
+        {
+            floats.set(floats.size() - FLOATS + 5, x);
+            floats.set(floats.size() - FLOATS + 6, y);
+            floats.set(floats.size() - FLOATS + 7, z);
         }
 
         boolean isEmpty()

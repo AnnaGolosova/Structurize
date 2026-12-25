@@ -54,9 +54,14 @@ public class ClientLifecycleSubscriber
 
     // 26.1: block models pick their layer from texture transparency, ItemBlockRenderTypes is gone.
 
-    // TODO(meadowmark 26.1): overlaid model loader disabled with the rest of the rendering (models API rewritten in 26.1).
+    // 26.1: the overlaid model loader is not used by any model any more, so it is not registered.
 
-    // TODO(meadowmark 26.1): tag substitution block entity renderer disabled (block entity rendering rewritten in 26.1).
+    @SubscribeEvent
+    public static void registerRenderers(final net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event)
+    {
+        event.registerBlockEntityRenderer(com.ldtteam.structurize.blockentities.ModBlockEntities.TAG_SUBSTITUTION.get(),
+            com.ldtteam.structurize.client.TagSubstitutionRenderer::new);
+    }
 
     @SubscribeEvent
     public static void registerTooltips(final RegisterClientTooltipComponentFactoriesEvent event)
@@ -82,5 +87,6 @@ public class ClientLifecycleSubscriber
         WorldRenderMacros.RenderTypes.registerBuffer(event);
     }
 
-    // TODO(meadowmark 26.1): tag substitution item renderer disabled (BlockEntityWithoutLevelRenderer removed in 26.1).
+    // TODO(meadowmark 26.1): the tag substitution item does not show its replacement (BlockEntityWithoutLevelRenderer is
+    // gone; a special item model renderer would be needed).
 }

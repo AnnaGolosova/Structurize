@@ -51,6 +51,13 @@ public class ClientEventSubscriber
      *
      * @param event the catched event.
      */
+    /** Block entities and entities of the blueprint previews (BlueprintRenderer#submitPending). */
+    @SubscribeEvent
+    public static void submitCustomGeometry(final net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event)
+    {
+        com.ldtteam.structurize.client.BlueprintRenderer.submitPending(event);
+    }
+
     @SubscribeEvent
     public static void renderAfterOpaqueFeatures(final RenderLevelStageEvent.AfterOpaqueFeatures event)
     {
