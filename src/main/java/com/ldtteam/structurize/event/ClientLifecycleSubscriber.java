@@ -87,6 +87,9 @@ public class ClientLifecycleSubscriber
         WorldRenderMacros.RenderTypes.registerBuffer(event);
     }
 
-    // TODO(meadowmark 26.1): the tag substitution item does not show its replacement (BlockEntityWithoutLevelRenderer is
-    // gone; a special item model renderer would be needed).
+    @SubscribeEvent
+    public static void registerSpecialModels(final net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event)
+    {
+        event.register(com.ldtteam.structurize.client.TagSubstitutionItemRenderer.ID, com.ldtteam.structurize.client.TagSubstitutionItemRenderer.Unbaked.MAP_CODEC);
+    }
 }
