@@ -258,13 +258,14 @@ public final class ItemStackUtils
         {
             final ItemStack stack = itemFrame.getItem();
             entityContent.add(stack);
-            deepExtractItemHandler(wrap(stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack))), entityContent::add);
+            // 26.1: ItemAccess.forStack refuses an empty stack (an empty item frame in a blueprint)
+            if (!stack.isEmpty()) deepExtractItemHandler(wrap(stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack))), entityContent::add);
         }
         else if (entity instanceof final ItemEntity itemEntity)
         {
             final ItemStack stack = itemEntity.getItem();
             entityContent.add(stack);
-            deepExtractItemHandler(wrap(stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack))), entityContent::add);
+            if (!stack.isEmpty()) deepExtractItemHandler(wrap(stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack))), entityContent::add);
         }
         else // sided item handler
         {
